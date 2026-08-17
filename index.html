@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FocusFlow - Study Timer</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6a5acd,
+                    #00bcd4
+                );
+
+            padding: 20px;
+
+            transition: 0.3s;
+        }
+
+        body.dark {
+            background:
+                linear-gradient(
+                    135deg,
+                    #111122,
+                    #25254a
+                );
+
+            color: white;
+        }
+
+        .app {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            color: white;
+
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 38px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-buttons button {
+            width: 45px;
+            height: 45px;
+
+            border-radius: 50%;
+            border: none;
+
+            cursor: pointer;
+
+            font-size: 20px;
+
+            margin: 0;
+        }
+
+        /* CARDS */
+
+        .card {
+            background: white;
+
+            border-radius: 25px;
+
+            padding: 30px;
+
+            box-shadow:
+                0 15px 40px
+                rgba(0,0,0,0.25);
+
+            margin-bottom: 20px;
+        }
+
+        body.dark .card {
+            background: #202035;
+            color: white;
+        }
+
+        /* TEXT */
+
+        .subtitle {
+            color: #777;
+        }
+
+        body.dark .subtitle {
+            color: #bbb;
+        }
+
+        /* SUBJECT */
+
+        .subject {
+            width: 100%;
+
+            padding: 14px;
+
+            border: 2px solid #ddd;
+
+            border-radius: 12px;
+
+            font-size: 17px;
+
+            margin-bottom: 20px;
+        }
+
+        /* TIME INPUTS */
+
+        .time-inputs {
+            display: flex;
+
+            justify-content: center;
+
+            gap: 20px;
+
+            text-align: center;
+        }
+
+        .time-inputs input {
+            width: 110px;
+
+            padding: 12px;
+
+            font-size: 20px;
+
+            text-align: center;
+
+            border: 2px solid #ddd;
+
+            border-radius: 12px;
+        }
+
+        /* TIMER */
+
+        .timer {
+            text-align: center;
+
+            font-size: 90px;
+
+            font-weight: bold;
+
+            margin: 35px 0;
+        }
+
+        /* BUTTONS */
+
+        button {
+            border: none;
+
+            padding: 13px 20px;
+
+            border-radius: 12px;
+
+            cursor: pointer;
+
+            font-size: 16px;
+
+            margin: 5px;
+
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .buttons {
+            text-align: center;
+        }
+
+        .set {
+            background: #6a5acd;
+            color: white;
+        }
+
+        .start {
+            background: #4caf50;
+            color: white;
+        }
+
+        .pause {
+            background: #ff9800;
+            color: white;
+        }
+
+        .reset {
+            background: #f44336;
+            color: white;
+        }
+
+        .stop {
+            background: #222;
+            color: white;
+
+            font-size: 18px;
+
+            padding: 15px 30px;
+        }
+
+        #stopButton {
+            display: none;
+
+            text-align: center;
+
+            margin-top: 15px;
+        }
+
+        #message {
+            text-align: center;
+
+            min-height: 25px;
+
+            font-weight: bold;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 10px;
+
+            text-align: center;
+        }
+
+        .stat {
+            background: #f1f1f1;
+
+            padding: 18px 10px;
+
+            border-radius: 15px;
+        }
+
+        body.dark .stat {
+            background: #30304a;
+        }
+
+        .stat-number {
+            display: block;
+
+            font-size: 25px;
+
+            font-weight: bold;
+
+            margin-top: 5px;
+        }
+
+        /* SETTINGS */
+
+        .settings {
+            display: none;
+        }
+
+        .settings h2 {
+            margin-top: 0;
+        }
+
+        .setting-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            padding: 15px 0;
+
+            border-bottom:
+                1px solid #ddd;
+        }
+
+        body.dark .setting-row {
+            border-color: #444;
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        select {
+            padding: 8px;
+
+            border-radius: 8px;
+
+            font-size: 15px;
+        }
+
+        .danger {
+            background: #f44336;
+
+            color: white;
+        }
+
+        /* MOBILE */
+
+        @media(max-width: 600px) {
+
+            .timer {
+                font-size: 60px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 30px;
+            }
+
+            .time-inputs input {
+                width: 90px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>
+            FocusFlow
+        </h1>
+
+        <div class="header-buttons">
+
+            <!-- DARK MODE -->
+
+            <button
+                onclick="toggleDarkMode()">
+
+                ??
+
+            </button>
+
+
+            <!-- SETTINGS -->
+
+            <button
+                onclick="toggleSettings()">
+
+                ??
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- TIMER CARD -->
+
+    <div class="card">
+
+
+        <p class="subtitle">
+
+            What are you studying?
+
+        </p>
+
+
+        <input
+            class="subject"
+            id="subjectInput"
+            placeholder="Example: Math, Science, History..."
+        >
+
+
+        <div class="time-inputs">
+
+
+            <div>
+
+                <label>
+                    Minutes
+                </label>
+
+                <br>
+
+                <input
+                    id="minutesInput"
+                    type="number"
+                    min="0"
+                    value="25"
+                >
+
+            </div>
+
+
+            <div>
+
+                <label>
+                    Seconds
+                </label>
+
+                <br>
+
+                <input
+                    id="secondsInput"
+                    type="number"
+                    min="0"
+                    max="59"
+                    value="0"
+                >
+
+            </div>
+
+
+        </div>
+
+
+        <div class="buttons">
+
+            <button
+                class="set"
+                onclick="setTime()">
+
+                Set Time
+
+            </button>
+
+        </div>
+
+
+        <div
+            class="timer"
+            id="timer">
+
+            25:00
+
+        </div>
+
+
+        <div class="buttons">
+
+
+            <button
+                class="start"
+                onclick="startTimer()">
+
+                ? Start
+
+            </button>
+
+
+            <button
+                class="pause"
+                onclick="pauseTimer()">
+
+                ? Pause
+
+            </button>
+
+
+            <button
+                class="reset"
+                onclick="resetTimer()">
+
+                ? Reset
+
+            </button>
+
+
+        </div>
+
+
+        <p id="message">
+
+            Ready to study!
+
+        </p>
+
+
+        <!-- STOP SOUND -->
+
+        <div id="stopButton">
+
+            <button
+                class="stop"
+                onclick="stopAlarm()">
+
+                ?? STOP SOUND
+
+            </button>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- PROGRESS -->
+
+    <div class="card">
+
+
+        <h2>
+            ?? Your Progress
+        </h2>
+
+
+        <div class="stats">
+
+
+            <div class="stat">
+
+                Sessions
+
+                <span
+                    class="stat-number"
+                    id="sessionCount">
+
+                    0
+
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                Study Minutes
+
+                <span
+                    class="stat-number"
+                    id="totalMinutes">
+
+                    0
+
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                Study Seconds
+
+                <span
+                    class="stat-number"
+                    id="totalSeconds">
+
+                    0
+
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- SETTINGS -->
+
+    <div
+        class="card settings"
+        id="settingsPanel">
+
+
+        <h2>
+            ?? Settings
+        </h2>
+
+
+        <!-- DARK MODE -->
+
+        <div class="setting-row">
+
+            <span>
+                Dark Mode
+            </span>
+
+            <button
+                onclick="toggleDarkMode()">
+
+                Toggle
+
+            </button>
+
+        </div>
+
+
+        <!-- ALARM -->
+
+        <div class="setting-row">
+
+            <span>
+                Alarm Sound
+            </span>
+
+
+            <select
+                id="alarmSetting">
+
+                <option value="on">
+                    On
+                </option>
+
+                <option value="off">
+                    Off
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- VOLUME -->
+
+        <div class="setting-row">
+
+            <span>
+                Alarm Volume
+            </span>
+
+
+            <select
+                id="volumeSetting">
+
+                <option value="0.1">
+                    Low
+                </option>
+
+                <option
+                    value="0.3"
+                    selected>
+
+                    Medium
+
+                </option>
+
+                <option value="0.6">
+                    High
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- RESET -->
+
+        <div class="setting-row">
+
+            <span>
+                Reset Statistics
+            </span>
+
+
+            <button
+                class="danger"
+                onclick="resetStats()">
+
+                Reset
+
+            </button>
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+
+/* =========================
+   TIMER VARIABLES
+========================= */
+
+
+let seconds = 25 * 60;
+
+let originalSeconds =
+    seconds;
+
+let timer = null;
+
+let alarmInterval = null;
+
+let audioContext = null;
+
+
+/* =========================
+   SAVED DATA
+========================= */
+
+
+let sessions =
+    Number(
+        localStorage.getItem(
+            "sessions"
+        )
+    ) || 0;
+
+
+let totalStudySeconds =
+    Number(
+        localStorage.getItem(
+            "totalStudySeconds"
+        )
+    ) || 0;
+
+
+/* =========================
+   UPDATE TIMER
+========================= */
+
+
+function updateTimer() {
+
+
+    let minutes =
+        Math.floor(
+            seconds / 60
+        );
+
+
+    let remainingSeconds =
+        seconds % 60;
+
+
+    document.getElementById(
+        "timer"
+    ).textContent =
+
+        minutes +
+        ":" +
+
+        String(
+            remainingSeconds
+        ).padStart(
+            2,
+            "0"
+        );
+
+}
+
+
+/* =========================
+   SET TIME
+========================= */
+
+
+function setTime() {
+
+
+    stopAlarm();
+
+    pauseTimer();
+
+
+    let minutes =
+        Number(
+            document.getElementById(
+                "minutesInput"
+            ).value
+        );
+
+
+    let extraSeconds =
+        Number(
+            document.getElementById(
+                "secondsInput"
+            ).value
+        );
+
+
+    if (
+        minutes < 0 ||
+        extraSeconds < 0 ||
+        extraSeconds > 59
+    ) {
+
+        alert(
+            "Please enter a valid time."
+        );
+
+        return;
+
+    }
+
+
+    let totalSeconds =
+        (minutes * 60) +
+        extraSeconds;
+
+
+    if (
+        totalSeconds <= 0
+    ) {
+
+        alert(
+            "Please enter a time greater than 0."
+        );
+
+        return;
+
+    }
+
+
+    seconds =
+        totalSeconds;
+
+
+    originalSeconds =
+        totalSeconds;
+
+
+    updateTimer();
+
+
+    document.getElementById(
+        "message"
+    ).textContent =
+        "Ready to focus!";
+
+}
+
+
+/* =========================
+   START TIMER
+========================= */
+
+
+function startTimer() {
+
+
+    stopAlarm();
+
+
+    if (
+        timer !== null
+    ) {
+
+        return;
+
+    }
+
+
+    let subject =
+        document.getElementById(
+            "subjectInput"
+        ).value;
+
+
+    if (
+        subject === ""
+    ) {
+
+        subject =
+            "your studies";
+
+    }
+
+
+    document.getElementById(
+        "message"
+    ).textContent =
+
+        "Focus time: " +
+        subject;
+
+
+    timer =
+        setInterval(
+
+            function() {
+
+
+                if (
+                    seconds > 0
+                ) {
+
+
+                    seconds--;
+
+                    updateTimer();
+
+
+                }
+
+                else {
+
+
+                    clearInterval(
+                        timer
+                    );
+
+
+                    timer =
+                        null;
+
+
+                    completeSession();
+
+                }
+
+
+            },
+
+            1000
+
+        );
+
+}
+
+
+/* =========================
+   PAUSE
+========================= */
+
+
+function pauseTimer() {
+
+
+    clearInterval(
+        timer
+    );
+
+
+    timer =
+        null;
+
+
+    document.getElementById(
+        "message"
+    ).textContent =
+        "Timer paused.";
+
+}
+
+
+/* =========================
+   RESET TIMER
+========================= */
+
+
+function resetTimer() {
+
+
+    stopAlarm();
+
+    pauseTimer();
+
+
+    seconds =
+        originalSeconds;
+
+
+    updateTimer();
+
+
+    document.getElementById(
+        "message"
+    ).textContent =
+        "Timer reset.";
+
+}
+
+
+/* =========================
+   SESSION COMPLETE
+========================= */
+
+
+function completeSession() {
+
+
+    sessions++;
+
+
+    totalStudySeconds +=
+        originalSeconds;
+
+
+    localStorage.setItem(
+        "sessions",
+        sessions
+    );
+
+
+    localStorage.setItem(
+        "totalStudySeconds",
+        totalStudySeconds
+    );
+
+
+    updateStats();
+
+
+    document.getElementById(
+        "message"
+    ).textContent =
+        "?? Session complete! Great work!";
+
+
+    startAlarm();
+
+}
+
+
+/* =========================
+   UPDATE STATISTICS
+========================= */
+
+
+function updateStats() {
+
+
+    document.getElementById(
+        "sessionCount"
+    ).textContent =
+        sessions;
+
+
+    document.getElementById(
+        "totalMinutes"
+    ).textContent =
+
+        Math.floor(
+            totalStudySeconds /
+            60
+        );
+
+
+    document.getElementById(
+        "totalSeconds"
+    ).textContent =
+        totalStudySeconds;
+
+}
+
+
+/* =========================
+   START ALARM
+========================= */
+
+
+function startAlarm() {
+
+
+    let alarmSetting =
+        document.getElementById(
+            "alarmSetting"
+        ).value;
+
+
+    if (
+        alarmSetting ===
+        "off"
+    ) {
+
+        return;
+
+    }
+
+
+    document.getElementById(
+        "stopButton"
+    ).style.display =
+        "block";
+
+
+    beep();
+
+
+    alarmInterval =
+        setInterval(
+
+            function() {
+
+                beep();
+
+            },
+
+            1000
+
+        );
+
+}
+
+
+/* =========================
+   STOP ALARM
+========================= */
+
+
+function stopAlarm() {
+
+
+    if (
+        alarmInterval !==
+        null
+    ) {
+
+
+        clearInterval(
+            alarmInterval
+        );
+
+
+        alarmInterval =
+            null;
+
+    }
+
+
+    document.getElementById(
+        "stopButton"
+    ).style.display =
+        "none";
+
+}
+
+
+/* =========================
+   BEEP
+========================= */
+
+
+function beep() {
+
+
+    if (
+        !audioContext
+    ) {
+
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+
+    const oscillator =
+        audioContext.createOscillator();
+
+
+    const gain =
+        audioContext.createGain();
+
+
+    oscillator.connect(
+        gain
+    );
+
+
+    gain.connect(
+        audioContext.destination
+    );
+
+
+    oscillator.frequency.value =
+        800;
+
+
+    oscillator.type =
+        "sine";
+
+
+    let volume =
+        Number(
+            document.getElementById(
+                "volumeSetting"
+            ).value
+        );
+
+
+    gain.gain.setValueAtTime(
+        volume,
+        audioContext.currentTime
+    );
+
+
+    oscillator.start();
+
+
+    oscillator.stop(
+        audioContext.currentTime +
+        0.25
+    );
+
+}
+
+
+/* =========================
+   SETTINGS
+========================= */
+
+
+function toggleSettings() {
+
+
+    let panel =
+        document.getElementById(
+            "settingsPanel"
+        );
+
+
+    if (
+        panel.style.display ===
+        "block"
+    ) {
+
+
+        panel.style.display =
+            "none";
+
+
+    }
+
+    else {
+
+
+        panel.style.display =
+            "block";
+
+    }
+
+}
+
+
+/* =========================
+   DARK MODE
+========================= */
+
+
+function toggleDarkMode() {
+
+
+    document.body.classList.toggle(
+        "dark"
+    );
+
+
+    let dark =
+        document.body.classList.contains(
+            "dark"
+        );
+
+
+    localStorage.setItem(
+        "darkMode",
+        dark
+    );
+
+}
+
+
+/* =========================
+   RESET STATISTICS
+========================= */
+
+
+function resetStats() {
+
+
+    let answer =
+        confirm(
+            "Reset all your study statistics?"
+        );
+
+
+    if (
+        !answer
+    ) {
+
+        return;
+
+    }
+
+
+    sessions =
+        0;
+
+
+    totalStudySeconds =
+        0;
+
+
+    localStorage.removeItem(
+        "sessions"
+    );
+
+
+    localStorage.removeItem(
+        "totalStudySeconds"
+    );
+
+
+    updateStats();
+
+}
+
+
+/* =========================
+   LOAD DARK MODE
+========================= */
+
+
+if (
+    localStorage.getItem(
+        "darkMode"
+    ) === "true"
+) {
+
+
+    document.body.classList.add(
+        "dark"
+    );
+
+}
+
+
+/* =========================
+   INITIAL DISPLAY
+========================= */
+
+
+updateTimer();
+
+updateStats();
+
+
+</script>
+
+
+</body>
+</html>
